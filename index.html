@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Severance | Test de personalidad</title>
+<meta name="claude:search" content="Test de personalidad hecho por fans de la serie Severance. Se responden 12 decisiones de oficina y se obtiene el personaje más afín. Estética de oficina retro.">
+<meta name="description" content="12 decisiones para descubrir qué personaje de Severance eres. Test hecho por fans.">
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#e8ece6;--card:#f8f9f5;--ink:#132a3a;--soft:#4f6470;--green:#1f5c4d;--line:#b7c4bc;--on:#fff}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0e1d26;--card:#152a35;--ink:#e6eee9;--soft:#a3b8b6;--green:#7fc3ac;--line:#355059;--on:#0e1d26}}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:grid;place-items:center;padding:20px;font-family:Jost,Futura,sans-serif;color:var(--ink);background:var(--bg) linear-gradient(var(--line) 1px,transparent 1px) 0 0/100% 96px}
+main{width:100%;max-width:620px;background:var(--card);border:1px solid var(--line);border-top:14px solid var(--green);padding:clamp(22px,6vw,48px)}
+h1{font-weight:300;font-size:clamp(2.1rem,10vw,3.6rem);letter-spacing:.16em;margin:0 0 6px}
+h2{font-weight:400;font-size:1.45rem;line-height:1.35;margin:18px 0}
+p{line-height:1.6;color:var(--soft)}
+button{font:inherit;cursor:pointer;border:1px solid var(--green);border-radius:2px;padding:13px 18px;background:var(--green);color:var(--on)}
+.op{display:block;width:100%;text-align:left;margin-top:10px;background:transparent;color:var(--ink);border-color:var(--line)}
+.op:hover{border-color:var(--green)}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.sec{background:transparent;color:var(--green);margin:8px 8px 0 0}
+progress{width:100%;height:6px;accent-color:var(--green)}
+.fila{display:flex;justify-content:space-between;margin-top:8px;color:var(--soft)}
+small{display:block;margin-top:28px;color:var(--soft)}
+</style>
+</head>
+<body>
+<main id="app" aria-live="polite"></main>
+<script>
+// M Mark, H Helly, D Dylan, I Irving, K Milchick, C Cobel, S Ms. Casey, B Burt
+const P={
+M:["Mark S.","El líder a su pesar","Cargas más de lo que cuentas. Prefieres la calma, pero cuando tu gente te necesita, das el paso."],
+H:["Helly R.","La rebeldía","No aceptas un “porque sí”. Cuestionas, empujas y buscas la salida aunque te digan que no existe."],
+D:["Dylan G.","El competitivo leal","Te encantan los premios y presumir tus logros, pero por los tuyos lo arriesgas todo."],
+I:["Irving B.","El guardián de las normas","Disciplinado y detallista. Crees en los principios, y cuando algo no cuadra investigas hasta el fondo."],
+K:["Sr. Milchick","La sonrisa corporativa","Impecable, entusiasta y siempre bajo control. Sabes animar una sala y medir cada palabra."],
+C:["Harmony Cobel","La estratega intensa","Observas todo y juegas a largo plazo. Cuando algo te importa, no lo sueltas."],
+S:["Ms. Casey","La presencia serena","Escuchas sin juzgar y transmites paz. Valoras los momentos pequeños más que nadie."],
+B:["Burt G.","El alma cálida","Curioso, amable y con buen gusto. Conviertes un pasillo cualquiera en un lugar para conectar."]};
+const Q=[
+["Es tu primer día. Despiertas sobre una mesa de juntas y una voz te hace preguntas. ¿Qué haces?",["Busco la puerta de inmediato","H"],["Respondo con calma y observo","M"],["Pregunto si hay prestaciones","D"],["Pido el manual","I"]],
+["Tu equipo cumple la meta trimestral. ¿Qué premio eliges?",["Una fiesta de waffles","D"],["Una charla tranquila de bienestar","S"],["Organizar yo la celebración con música","K"],["Visitar otro departamento","B"]],
+["Encuentras un mapa que nadie debería tener.",["Lo sigo hoy mismo","H"],["Lo entrego según el protocolo","I"],["Lo guardo: es información valiosa","C"],["Lo comento primero con mi equipo","M"]],
+["Alguien de tu equipo está teniendo un mal día.",["Le escucho sin prisa","S"],["Le hago reír, aunque sea presumiendo","D"],["Le invito a ver algo bonito","B"],["Cubro su trabajo sin decir nada","M"]],
+["Tu jefe anuncia una regla absurda.",["La discuto en su cara","H"],["La cumplo; alguna razón tendrá","I"],["La anuncio con una gran sonrisa","K"],["Finjo cumplirla y hago mi plan","C"]],
+["¿Qué hay en tu escritorio?",["Trofeos y regalitos ganados","D"],["Una foto que no puedo dejar de mirar","M"],["Todo alineado y etiquetado","K"],["Una planta y una vela","S"]],
+["En un pasillo conoces a alguien interesante de otra área.",["Le platico de arte con gusto","B"],["Regreso a mi lugar: no está permitido","I"],["Averiguo qué sabe","C"],["Le propongo una alianza","H"]],
+["Tu mayor talento en la oficina es…",["Mantener unido al equipo","M"],["Motivar, aunque nadie lo pida","K"],["Notar lo que otros no ven","C"],["Ser rapidísimo y que se sepa","D"]],
+["¿Qué te quita el sueño?",["Que decidan por mí","H"],["Perder el control de la situación","C"],["Decepcionar a quienes confían en mí","K"],["No haber vivido lo suficiente","S"]],
+["Tienes una hora libre fuera del trabajo.",["Pintar o investigar algo pendiente","I"],["Una cena con buen vino y conversación","B"],["Caminar en silencio","S"],["Pensar en alguien que extraño","M"]],
+["La empresa te ofrece un ascenso con condiciones dudosas.",["Acepto y cambio las cosas desde dentro","C"],["Acepto y lo hago impecable","K"],["Lo rechazo y digo por qué","H"],["Solo si no me aleja de quienes quiero","B"]],
+["Suena el elevador al final del día. Piensas:",["Cumplí con mi deber","I"],["¿Qué habrá hecho mi otro yo?","M"],["Ojalá mañana vea a esa persona","B"],["Fue un día agradable","S"]]];
+const app=document.getElementById("app");
+let n=0,r=[];
+function inicio(){n=0;r=[];app.innerHTML=`<h1>SEVERANCE</h1><p>Test de personalidad</p><h2>¿Quién eres cuando se cierran las puertas del elevador?</h2><p>Departamento de evaluación: 12 decisiones, 8 perfiles. Por favor, disfruta cada pregunta por igual.</p><button id="go">Entrar a la oficina</button><small>Proyecto de fans, sin relación oficial con la serie.</small>`;document.getElementById("go").onclick=pregunta}
+function pregunta(){const[t,...o]=Q[n];app.innerHTML=`<progress max="12" value="${n+1}" aria-label="Avance"></progress><div class="fila"><span>Decisión ${n+1} de 12</span></div><h2>${t}</h2>`;
+o.map(x=>[x,Math.random()]).sort((a,b)=>a[1]-b[1]).forEach(([[txt,k]])=>{const b=document.createElement("button");b.className="op";b.textContent=txt;b.onclick=()=>{r[n]=k;n++;n<12?pregunta():fin()};app.append(b)});
+if(n){const v=document.createElement("button");v.className="sec";v.textContent="Anterior";v.onclick=()=>{n--;pregunta()};app.append(v)}}
+function fin(){const s={};r.forEach(k=>s[k]=(s[k]||0)+1);
+// Afinidad = veces elegido / veces disponible
+const top=Object.keys(P).map(k=>[k,Math.round(100*(s[k]||0)/Q.filter(q=>q.slice(1).some(o=>o[1]===k)).length),Math.random()]).sort((a,b)=>b[1]-a[1]||a[2]-b[2]).slice(0,3);
+const[nom,tit,des]=P[top[0][0]];
+app.innerHTML=`<p>Tu expediente indica que eres</p><h1>${nom}</h1><h2>${tit}</h2><p>${des}</p>`+top.map(([k,v])=>`<div class="fila"><span>${P[k][0]}</span><span>${v}%</span></div><progress max="100" value="${v}" aria-label="${P[k][0]}"></progress>`).join("")+`<p><button id="sh">Compartir resultado</button> <button class="sec" id="re">Volver a empezar</button></p>`;
+document.getElementById("re").onclick=inicio;
+const sh=document.getElementById("sh");
+sh.onclick=async()=>{const text=`En el test de Severance soy ${nom}: ${tit}. ${location.href}`;try{if(navigator.share)await navigator.share({text});else{await navigator.clipboard.writeText(text);sh.textContent="Resultado copiado"}}catch(e){}}}
+inicio();
+</script>
+</body>
+</html>
